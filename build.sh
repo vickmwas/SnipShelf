@@ -14,7 +14,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <key>LSUIElement</key><true/>
 </dict></plist>
 PLIST
-swiftc -module-cache-path "$(cd ../work/cache && pwd)" SnipShelf.swift -o "$app/Contents/MacOS/SnipShelf"
+swiftc -module-cache-path "$(cd ../work/cache && pwd)" Sources/*/*.swift -o "$app/Contents/MacOS/SnipShelf"
 xattr -cr "$app"
 identity="${SIGN_IDENTITY:-SnipShelf Local Development}"
 hash=$(security find-identity -p codesigning | awk -F '"' -v name="$identity" '$2==name {print $1}' | awk '{print $2}')
