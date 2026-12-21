@@ -6,6 +6,18 @@ A native macOS menu bar utility for capturing, annotating, and reusing screensho
 
 Built with Swift, AppKit, and ScreenCaptureKit. No third-party dependencies.
 
+## Download
+
+**[Download SnipShelf for macOS (.dmg)](https://github.com/vickmwas/SnipShelf/releases/latest/download/SnipShelf.dmg)** · [Release notes and checksum](https://github.com/vickmwas/SnipShelf/releases/latest)
+
+Requires macOS 15.2 or later on Apple silicon or Intel. No build tools required.
+
+1. Open the DMG and drag **SnipShelf** into **Applications**.
+2. Eject the disk image and launch SnipShelf from Applications. Look for the clipboard icon in the menu bar.
+3. Choose **New Snip** and grant screen recording access when prompted.
+
+**First launch** — This build uses a local signing certificate and is not notarized by Apple. macOS may block it. Review [Apple’s guidance for opening downloaded apps](https://support.apple.com/en-us/102445) and proceed only if you trust the download.
+
 ## SnipShelf in action
 
 ### Capture, annotate, and paste
@@ -35,7 +47,7 @@ Use the pen, arrow, rectangle, highlighter, or text tool. Hover over an icon for
 
 ## Build from source
 
-This repository ships source only. Use a Mac with a recent Swift toolchain and macOS SDK. ScreenCaptureKit region capture requires macOS 15.2 or newer. The build script targets the host toolchain's default OS and architecture. Development builds have been compiled on Apple silicon with macOS 27.2 and Swift 6.4.
+Use a recent Swift toolchain and macOS SDK. The build script targets macOS 15.2 and produces a universal binary for Apple silicon and Intel. Development builds have been compiled on Apple silicon with macOS 27.2 and Swift 6.4.
 
 1. Install Xcode Command Line Tools with `xcode-select --install` if needed.
 2. In Keychain Access, use **Certificate Assistant → Create a Certificate**. Name it **SnipShelf Local Development**, select **Self Signed Root** and **Code Signing**, and keep the private key in your login keychain. Alternatively, use an existing Apple Development signing identity.
@@ -55,7 +67,7 @@ security find-identity -p codesigning
 SIGN_IDENTITY="Your certificate name" bash build.sh
 ```
 
-Keep using the same certificate and bundle identifier across updates. Quit SnipShelf before rebuilding. The build verifies the signature and pins the designated requirement to the signing certificate. A local signature is suitable for development on your Mac. Public binary distribution requires separate signing and notarization.
+Keep using the same certificate and bundle identifier across updates. Quit SnipShelf before rebuilding. The build verifies the signature and pins the designated requirement to the signing certificate. A local signature is suitable for development on your Mac. For a Gatekeeper-verified release, use Developer ID signing and Apple notarization. Run `bash package.sh` after building to create the DMG and SHA-256 checksum.
 
 ## Screen recording access
 
