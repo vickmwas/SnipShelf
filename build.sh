@@ -4,11 +4,22 @@ cd "$(dirname "$0")"
 stage=$(mktemp -d)
 app="$stage/SnipShelf.app"
 mkdir -p "$app/Contents/MacOS" ../work/cache
+mkdir -p "$app/Contents/Resources" "$stage/AppIcon.iconset"
+for n in 16 32 128 256 512; do
+  for scale in 1 2; do
+    suffix=""
+    if [[ $scale == 2 ]]; then suffix="@2x"; fi
+    size=$((n * scale))
+    sips -z "$size" "$size" Assets/AppIcon.png --out "$stage/AppIcon.iconset/icon_${n}x${n}${suffix}.png" >/dev/null
+  done
+done
+iconutil -c icns "$stage/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>SnipShelf</string>
 <key>CFBundleIdentifier</key><string>local.snipshelf.app</string>
 <key>CFBundleName</key><string>SnipShelf</string>
+<key>CFBundleIconFile</key><string>AppIcon.icns</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
