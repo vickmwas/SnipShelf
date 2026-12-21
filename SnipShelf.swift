@@ -1,4 +1,5 @@
 import Cocoa
+import ScreenCaptureKit
 import Carbon
 
 let board = NSPasteboard.general
@@ -176,6 +177,36 @@ final class ClipCard:NSButton {
         if hover { ("Copy" as NSString).draw(at:NSPoint(x:bounds.width-48,y:12),withAttributes:[.font:NSFont.boldSystemFont(ofSize:12),.foregroundColor:NSColor.controlAccentColor]) }
     }
 }
+final class SelectorWindow:NSWindow {
+    override var canBecomeKey:Bool { true }
+}
+final class RegionView:NSView {
+    var start = CGPoint.zero
+    var area = CGRect.zero
+    var finish:((CGRect?)->Void)?
+    override var acceptsFirstResponder:Bool { true }
+    override func resetCursorRects(){ addCursorRect(bounds,cursor:.crosshair) }
+    override func draw(_ dirtyRect:NSRect) {
+        NSColor.black.withAlphaComponent(0.28).setFill()
+        bounds.fill(using:.copy)
+        NSColor.black.withAlphaComponent(0.001).setFill()
+        area.fill(using:.copy)
+        NSColor.white.setStroke()
+        NSBezierPath(rect:area).stroke()
+    }
+    override func mouseDown(with e:NSEvent){ start = e.locationInWindow }
+    override func mouseDragged(with e:NSEvent){
+        let end = e.locationInWindow
+        area = CGRect(x:start.x,y:start.y,width:end.x-start.x,height:end.y-start.y).standardized.intersection(bounds)
+        needsDisplay = true
+    }
+    override func mouseUp(with e:NSEvent){
+        mouseDragged(with:e)
+        finish?(area.width >= 2 && area.height >= 2 ? window?.convertToScreen(area.integral) : nil)
+    }
+    override func cancelOperation(_ sender:Any?){ finish?(nil) }
+    override func rightMouseDown(with e:NSEvent){ finish?(nil) }
+}
 class Shelf:NSObject,NSApplicationDelegate {
     let status = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
     var history = [(UUID,Clip)]()
@@ -187,6 +218,7 @@ class Shelf:NSObject,NSApplicationDelegate {
     var listKey:EventHotKeyRef?
     var alternate:Bool { UserDefaults.standard.bool(forKey:"alternate") }
     func applicationDidFinishLaunching(_ notification:Notification) {
+        if CommandLine.arguments.contains("--check-capture"){ checkCapture();return }
         status.button?.image = NSImage(systemSymbolName:"clipboard",accessibilityDescription:"SnipShelf")
         status.button?.target = self
         status.button?.action = #selector(show)
@@ -304,22 +336,71 @@ class Shelf:NSObject,NSApplicationDelegate {
     @objc func toggle(){paused.toggle();count = board.changeCount;refresh()}
     @objc func swap(){UserDefaults.standard.set(!alternate,forKey:"alternate");bind();pop.performClose(nil)}
     @objc func quit(){NSApp.terminate(nil)}
+    var overlays = [NSWindow]()
+    func permissionHelp(){
+        let alert = NSAlert()
+        alert.messageText = "SnipShelf needs screen recording access"
+        alert.informativeText = "Enable this copy of SnipShelf in Screen & System Audio Recording, then quit and reopen it. If an older copy is listed, remove that entry first."
+        alert.addButton(withTitle:"Open Settings")
+        alert.addButton(withTitle:"Cancel")
+        NSApp.activate(ignoringOtherApps:true)
+        if alert.runModal() == .alertFirstButtonReturn {
+            NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+        }
+    }
     @objc func capture(){
         guard !capturing else{return}
-        pop.performClose(nil)
         capturing = true
+        pop.performClose(nil)
+        if !CGPreflightScreenCaptureAccess() {
+            defer { capturing = false }
+            if !UserDefaults.standard.bool(forKey:"requestedScreenKit") {
+                UserDefaults.standard.set(true,forKey:"requestedScreenKit")
+                _ = CGRequestScreenCaptureAccess()
+            } else {permissionHelp()}
+            return
+        }
         window?.orderOut(nil)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".png")
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath:"/usr/sbin/screencapture")
-        p.arguments = ["-i","-s","-x",url.path]
-        p.terminationHandler = {_ in DispatchQueue.main.async {
-            defer {try? FileManager.default.removeItem(at:url)}
-            self.capturing = false
-            if let data = try? Data(contentsOf:url),let image = NSImage(data:data) {self.edit(image)}
-            else if !CGPreflightScreenCaptureAccess() {CGRequestScreenCaptureAccess()}
-        }}
-        do {try p.run()} catch {capturing = false;NSApp.presentError(error)}
+        NSApp.activate(ignoringOtherApps:true)
+        for screen in NSScreen.screens {
+            let w = SelectorWindow(contentRect:screen.frame,styleMask:.borderless,backing:.buffered,defer:false)
+            w.level = .screenSaver
+            w.isOpaque = false
+            w.backgroundColor = .clear
+            w.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary]
+            let view = RegionView(frame:CGRect(origin:.zero,size:screen.frame.size))
+            view.finish = { [weak self] rect in self?.selected(rect) }
+            w.contentView = view
+            overlays.append(w)
+            w.makeKeyAndOrderFront(nil)
+            w.makeFirstResponder(view)
+        }
+    }
+    func selected(_ rect:CGRect?){
+        guard !overlays.isEmpty else{return}
+        overlays.forEach{$0.orderOut(nil)}
+        overlays.removeAll()
+        guard let rect,let top = NSScreen.screens.first?.frame.maxY else {capturing = false;return}
+        let region = CGRect(x:rect.minX,y:top-rect.maxY,width:rect.width,height:rect.height)
+        DispatchQueue.main.asyncAfter(deadline:.now()+0.12){
+            SCScreenshotManager.captureImage(in:region){ image,error in
+                DispatchQueue.main.async {
+                    self.capturing = false
+                    if let image {self.edit(NSImage(cgImage:image,size:rect.size))}
+                    else if let error {NSApp.presentError(error)}
+                }
+            }
+        }
+    }
+    func checkCapture(_ remaining:Int = 2){
+        guard CGPreflightScreenCaptureAccess() else {print("Access not granted");exit(2)}
+        SCScreenshotManager.captureImage(in:CGRect(x:0,y:0,width:2,height:2)){ image,error in
+            guard image != nil else {print(error?.localizedDescription ?? "Failed");exit(3)}
+            DispatchQueue.main.async {
+                if remaining > 1 {self.checkCapture(remaining-1)}
+                else {print("Two captures succeeded");exit(0)}
+            }
+        }
     }
     func edit(_ image:NSImage) {
         let canvas = Canvas()
