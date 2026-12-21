@@ -1,8 +1,26 @@
+<img src="Assets/AppIcon.png" alt="SnipShelf icon" width="104">
+
 # SnipShelf
 
 A native macOS menu bar utility for capturing, annotating, and reusing screenshots and text. Drag a rectangle, mark it up, and paste directly into another app. Each completed edit replaces the clipboard image.
 
 Built with Swift, AppKit, and ScreenCaptureKit. No third-party dependencies.
+
+## Screenshots
+
+These views use sample clipboard entries and a fictional download chart.
+
+### Annotate a snip
+
+Draw an arrow, add a label, then paste the result directly into a message.
+
+<img src="docs/annotation.png" alt="Annotation toolbar and a red arrow pointing to Saturday’s peak on a bar chart" width="740">
+
+### Browse recent copies
+
+Click a card to put its text or full image back on the clipboard.
+
+<img src="docs/clipboard.png" alt="Clipboard panel showing an annotated chart, two text cards and the SnipShelf icon" width="552">
 
 ## Everyday use
 
@@ -72,4 +90,11 @@ The diagnostic checks existing access without requesting permission. With access
 
 ## Development
 
-`SnipShelf.swift` contains the menu bar app, history, region selector, and annotation canvas. `build.sh` builds and signs the app bundle. Keep changes in focused commits. Before submitting capture changes, verify selection in both drag directions, cancellation, consecutive captures, and clipboard updates after undo. Keep signing keys, app bundles, and personal screenshots out of Git.
+| Directory | Responsibility |
+| --- | --- |
+| [App](Sources/App) | Startup, global shortcuts, and coordination between features |
+| [Clipboard](Sources/Clipboard) | Pasteboard polling, history limits, and card previews |
+| [Capture](Sources/Capture) | Region selection, ScreenCaptureKit, and permission diagnostics |
+| [Annotation](Sources/Annotation) | Editor toolbar, drawing canvas, and mark rendering |
+
+`build.sh` builds and signs the app bundle. Keep changes in focused commits. Before submitting capture changes, verify selection in both drag directions, cancellation, consecutive captures, and clipboard updates after undo. Keep signing keys, app bundles, and personal screenshots out of Git.
