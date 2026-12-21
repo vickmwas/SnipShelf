@@ -6,3 +6,5 @@
 *.cer
 *.dSYM/
 work/
+*.dmg
+*.dmg.sha256
