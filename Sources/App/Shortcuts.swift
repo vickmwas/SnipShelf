@@ -25,12 +25,7 @@ extension Shelf {
     if let key { UnregisterEventHotKey(key) }
     key = nil
     RegisterEventHotKey(
-      UInt32(kVK_ANSI_S), UInt32(cmdKey | (alternate ? shiftKey : 0)),
+      UInt32(kVK_ANSI_S), UInt32(cmdKey | shiftKey),
       EventHotKeyID(signature: 12345, id: 1), GetApplicationEventTarget(), 0, &key)
-  }
-  @objc func swap() {
-    UserDefaults.standard.set(!alternate, forKey: "alternate")
-    bind()
-    pop.performClose(nil)
   }
 }

@@ -24,7 +24,7 @@ extension Shelf {
       action: #selector(capture))
     snip.frame = NSRect(x: 368, y: 430, width: 116, height: 34)
     snip.bezelStyle = .rounded
-    snip.toolTip = key == nil ? "Shortcut unavailable" : alternate ? "⇧⌘S" : "⌘S"
+    snip.toolTip = key == nil ? "Shortcut unavailable" : "⇧⌘S"
     let options = NSButton(
       image: NSImage(systemSymbolName: "ellipsis.circle", accessibilityDescription: "Options")!,
       target: self, action: #selector(settings(_:)))
@@ -76,7 +76,6 @@ extension Shelf {
     item(history.paused ? "Resume History" : "Pause History", #selector(toggle))
     item("Clear History", #selector(clear))
     menu.addItem(.separator())
-    item(alternate ? "Use ⌘S for Snips" : "Restore Save · Use ⇧⌘S for Snips", #selector(swap))
     item("Quit SnipShelf", #selector(quit))
     menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height), in: button)
   }

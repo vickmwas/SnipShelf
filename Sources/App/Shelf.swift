@@ -13,7 +13,6 @@ class Shelf: NSObject, NSApplicationDelegate {
   var capturing = false
   var key: EventHotKeyRef?
   var listKey: EventHotKeyRef?
-  var alternate: Bool { UserDefaults.standard.bool(forKey: "alternate") }
   let pop = NSPopover()
   let grid = GridView()
   let scroll = NSScrollView(frame: NSRect(x: 0, y: 8, width: 552, height: 410))

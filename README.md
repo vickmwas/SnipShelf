@@ -14,14 +14,14 @@ Built with Swift, AppKit, and ScreenCaptureKit. No third-party dependencies.
 
 | Action | Shortcut or control |
 | --- | --- |
-| Capture a region | ⌘S or **New Snip** |
+| Capture a region | ⇧⌘S or **New Snip** |
 | Show recent copies | ⇧⌘V or the menu bar clipboard icon |
 | Copy a previous item | Click its image or text card |
 | Cancel selection | Escape or right-click |
 | Undo a mark | ⌘Z in the editor |
 | Close the editor | Return or the checkmark |
 
-**⌘S overrides Save in other apps while SnipShelf runs.** Open the clipboard panel, click the ellipsis, and choose **Restore Save** to switch capture to ⇧⌘S. That combination can conflict with Save As.
+⌘S stays available for Save. ⇧⌘S can conflict with Save As in some apps. If the shortcut is unavailable, click **New Snip** in the clipboard panel.
 
 Use the pen, arrow, rectangle, highlighter, or text tool. Hover over an icon for its name. Pick a color with the color well. Each screenshot occupies one history entry as you edit it. A selection stays within one display.
 
