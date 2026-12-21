@@ -6,21 +6,9 @@ A native macOS menu bar utility for capturing, annotating, and reusing screensho
 
 Built with Swift, AppKit, and ScreenCaptureKit. No third-party dependencies.
 
-## Screenshots
+## SnipShelf in action
 
-These views use sample clipboard entries and a fictional download chart.
-
-### Annotate a snip
-
-Draw an arrow, add a label, then paste the result directly into a message.
-
-<img src="docs/annotation.png" alt="Annotation toolbar and a red arrow pointing to Saturday’s peak on a bar chart" width="740">
-
-### Browse recent copies
-
-Click a card to put its text or full image back on the clipboard.
-
-<img src="docs/clipboard.png" alt="Clipboard panel showing an annotated chart, two text cards and the SnipShelf icon" width="552">
+![Selecting text, copying it with ⌘C, and opening SnipShelf from the menu bar to see the new clipboard card](docs/SnipShelf.gif)
 
 ## Everyday use
 
