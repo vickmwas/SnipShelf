@@ -96,6 +96,26 @@ The diagnostic checks existing access without requesting permission. With access
 - **Clear History** removes the cards. The current system clipboard remains available to other apps.
 - SnipShelf does not upload clipboard contents or save screenshots to a temporary file. macOS clipboard features and other clipboard managers can still access copied data.
 
+## Roadmap
+
+These priorities may change as we gather feedback.
+
+### High priority
+
+- [ ] Search clipboard history.
+- [ ] Pin favorite clipboard items for quick access.
+- [ ] Blur or pixelate selected areas of a screenshot.
+- [ ] Extract text from screenshots using optical character recognition (OCR).
+- [ ] Customize keyboard shortcuts for snipping and clipboard history.
+
+### Medium priority
+
+- [ ] Offer an option to keep clipboard history between sessions.
+- [ ] Add numbered markers to screenshots for step-by-step instructions.
+- [ ] Capture scrolling content beyond the visible screen.
+- [ ] Paste clipboard text without formatting.
+- [ ] Automatically detect and redact sensitive information in screenshots.
+
 ## Development
 
 | Directory | Responsibility |
