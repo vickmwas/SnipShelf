@@ -1,7 +1,8 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"
-app=SnipShelf.app
+stage=$(mktemp -d)
+app="$stage/SnipShelf.app"
 mkdir -p "$app/Contents/MacOS" ../work/cache
 cat > "$app/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
@@ -15,5 +16,10 @@ cat > "$app/Contents/Info.plist" <<PLIST
 PLIST
 swiftc -module-cache-path "$(cd ../work/cache && pwd)" SnipShelf.swift -o "$app/Contents/MacOS/SnipShelf"
 xattr -cr "$app"
-codesign --force --sign - "$app"
+identity="${SIGN_IDENTITY:-SnipShelf Local Development}"
+hash=$(security find-identity -p codesigning | awk -F '"' -v name="$identity" '$2==name {print $1}' | awk '{print $2}')
+[[ "$hash" =~ ^[A-Fa-f0-9]{40}$ ]] || { echo "Select a unique Keychain code signing identity with SIGN_IDENTITY"; exit 1; }
+codesign --force --sign "$hash" -r="designated => identifier \"local.snipshelf.app\" and certificate leaf = H\"$hash\"" "$app"
 codesign --verify "$app"
+ditto --noextattr --norsrc "$app" "${DESTINATION:-SnipShelf.app}"
+codesign --verify "${DESTINATION:-SnipShelf.app}"

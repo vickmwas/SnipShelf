@@ -1,0 +1,8 @@
+.DS_Store
+*.app/
+*.p12
+*.pem
+*.key
+*.cer
+*.dSYM/
+work/
