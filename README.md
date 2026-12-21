@@ -8,6 +8,14 @@ Built with Swift, AppKit, and ScreenCaptureKit. No third-party dependencies.
 
 ## SnipShelf in action
 
+### Capture, annotate, and paste
+
+Press **⇧⌘S**, drag to select a region, and draw an arrow. SnipShelf copies each edit automatically. Press **⌘V** in the destination app to paste the annotated image.
+
+![Snipping a chart, marking Saturday’s peak with an arrow, and pasting the annotated chart into Notes](docs/Snipping.gif)
+
+### Browse clipboard history
+
 ![Selecting text, copying it with ⌘C, and opening SnipShelf from the menu bar to see the new clipboard card](docs/SnipShelf.gif)
 
 ## Everyday use
